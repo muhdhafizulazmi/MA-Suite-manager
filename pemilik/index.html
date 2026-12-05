@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Panel M&amp;A">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="application-name" content="Panel M&amp;A">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="ma-panel.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -119,7 +119,7 @@ async function lock(){authed=false;let cerr=false;
 if(dbM){$('pn').innerHTML=`<div class="pin"><img class="plg" src="${LOGO}" alt="M&amp;A Suites"><p class="mut">Menyemak cloud...</p></div>`;
 try{const sn=await dbM.get();if(sn.exists){const d=sn.data();S=Object.assign({},DEF,d.S||{});B=d.B||[];lset('ma_state',{S,B})}}catch(e){cerr=true}}
 if(cerr&&!S.pinHash){$('pn').innerHTML=`<div class="pin"><img class="plg" src="${LOGO}" alt="M&amp;A Suites"><h3>Panel Pemilik</h3><p class="mut" style="margin:10px 0 16px">Tidak dapat menyambung ke cloud. Semak internet anda dan cuba lagi supaya PIN dan tempahan sedia ada tidak tertimpa.</p><button class="btn" onclick="lock()">Cuba lagi</button></div>`;return}
-const first=!S.pinHash;$('pn').innerHTML=`<div class="pin"><img class="plg" src="${LOGO}" alt="M&amp;A Suites"><h3>Panel Pemilik</h3><p class="mut">${first?'Tetapkan PIN 4–6 digit untuk kali pertama':'Masukkan PIN'}</p><input id="pi" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" onkeydown="if(event.key==='Enter')unlock()"><button class="btn" onclick="unlock()">${first?'Simpan PIN':'Buka'}</button><div style="margin-top:14px">${csHtml()}</div></div>`;
+const first=!S.pinHash;$('pn').innerHTML=`<div class="pin"><img class="plg" src="${LOGO}" alt="M&amp;A Suites"><h3>Panel Pemilik</h3><p class="mut">${first?'Tetapkan PIN 4–6 digit untuk kali pertama':'Masukkan PIN'}</p><input id="pi" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" onkeydown="if(event.key==='Enter')unlock()"><button class="btn" onclick="unlock()">${first?'Simpan PIN':'Buka'}</button><div style="margin-top:14px">${csHtml()}</div><div class="mut" style="margin-top:16px;opacity:.7">Versi 3</div></div>`;
 const pi=$('pi');if(pi&&pi.focus)pi.focus()}
 async function unlock(){const v=$('pi').value;if(!/^\d{4,6}$/.test(v)){toast('PIN mesti 4–6 digit');return}const h=await sha(v);if(!S.pinHash){S.pinHash=h;authed=true;await save();listenMain();mgr()}else if(h===S.pinHash){authed=true;listenMain();mgr()}else toast('PIN salah')}
 function mgr(){const tabs=[['b','Tempahan'],['x','Sekat Tarikh'],['r','Harga'],['n','Perniagaan'],['c','Cloud'],['d','Data']];
@@ -183,7 +183,10 @@ async function instGo(){if(!dip)return;dip.prompt();try{await dip.userChoice}cat
 function instX(){lset('ma_inst_x',1);instUI()}
 addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();dip=ev;instUI()});
 addEventListener('appinstalled',()=>{dip=null;instUI();toast('Aplikasi dipasang')});
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){addEventListener('load',async()=>{try{
+for(const r of await navigator.serviceWorker.getRegistrations()){const u=((r.active||r.waiting||r.installing||{}).scriptURL)||'';if(!/sw-v3\.js$/.test(u))await r.unregister()}
+if(window.caches)for(const k of await caches.keys())if(!/-v3$/.test(k))await caches.delete(k);
+await navigator.serviceWorker.register('sw-v3.js')}catch(e){}})}
 instUI();
 
 initFb();lock();
